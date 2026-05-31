@@ -1,0 +1,69 @@
+1- Crear una función cantidad_total_comprada(id_producto) que sume cuántas unidades se vendieron de un producto usando la tabla compras.
+delimiter //
+create function cantidad_total_comprada(p_id_producto int) returns int deterministic begin declare total int; select sum(cantidad) into total from compras where id_producto=p_id_producto; return ifnull(total,0); end //
+delimiter ;
+2- Crear una función cantidad_compras_cliente(id_cliente) que devuelva cuántas compras realizó un cliente.
+delimiter //
+create function cantidad_compras_cliente(p_id_cliente int) returns int deterministic begin declare total int; select count(*) into total from compras where id_cliente=p_id_cliente; return total; end //
+delimiter ;
+3- Crear una función ultima_compra(id_cliente) que devuelva la fecha de la última compra de un cliente.
+delimiter //
+create function ultima_compra(p_id_cliente int) returns date deterministic begin declare fecha date; select max(fecha_compra) into fecha from compras where id_cliente=p_id_cliente; return fecha; end //
+delimiter ;
+4- Crear una función dias_ultima_compra(id_cliente) que devuelva cuántos días pasaron desde la última compra.
+delimiter //
+create function dias_ultima_compra(p_id_cliente int) returns int deterministic begin declare dias int; select datediff(curdate(),max(fecha_compra)) into dias from compras where id_cliente=p_id_cliente; return dias; end //
+delimiter ;
+5- Crear una función total_gastado(id_cliente) que calcule cuánto dinero gastó un cliente.
+delimiter //
+create function total_gastado(p_id_cliente int) returns decimal(10,2) deterministic begin declare total decimal(10,2); select sum(c.cantidad*p.precio) into total from compras c join productos p on c.id_producto=p.id_producto where c.id_cliente=p_id_cliente; return ifnull(total,0); end //
+delimiter ;
+6- Crear una función cliente_premium(id_cliente) que devuelva:
+ * "Premium" si gastó más de 5000
+ * "Normal" en caso contrario.
+delimiter //
+create function cliente_premium(p_id_cliente int) returns varchar(20) deterministic begin if total_gastado(p_id_cliente)>5000 then return 'premium'; else return 'normal'; end if; end //
+delimiter ;
+7- Crear una función provincia_cliente(id_cliente) que devuelva la provincia donde vive el cliente.
+delimiter //
+create function provincia_cliente(p_id_cliente int) returns varchar(100) deterministic begin declare provincia varchar(100); select p.nombre into provincia from clientes c join provincias p on c.id_provincia=p.id_provincia where c.id_cliente=p_id_cliente; return provincia; end //
+delimiter ;
+8- Crear una función region_cliente(id_cliente) que devuelva la región del cliente (Pampa, NOA, Cuyo, etc.).
+delimiter //
+create function region_cliente(p_id_cliente int) returns varchar(100) deterministic begin declare region varchar(100); select p.region into region from clientes c join provincias p on c.id_provincia=p.id_provincia where c.id_cliente=p_id_cliente; return region; end //
+delimiter ;
+9- Crear una función clientes_por_provincia(id_provincia) que devuelva cuántos clientes viven en esa provincia.
+delimiter //
+create function clientes_por_provincia(p_id_provincia int) returns int deterministic begin declare total int; select count(*) into total from clientes where id_provincia=p_id_provincia; return total; end //
+delimiter ;
+10- Crear una función producto_mas_vendido() que devuelva el nombre del producto más vendido.
+delimiter //
+create function producto_mas_vendido() returns varchar(100) deterministic begin declare nombre_producto varchar(100); select p.nombre into nombre_producto from productos p join compras c on p.id_producto=c.id_producto group by p.id_producto,p.nombre order by sum(c.cantidad) desc limit 1; return nombre_producto; end //
+delimiter ;
+11- Crear una función producto_menos_vendido() que devuelva el nombre del producto menos vendido.
+delimiter //
+delimiter //
+create function producto_menos_vendido() returns varchar(100) deterministic begin declare nombre_producto varchar(100); select p.nombre into nombre_producto from productos p join compras c on p.id_producto=c.id_producto group by p.id_producto,p.nombre order by sum(c.cantidad) asc limit 1; return nombre_producto; end //
+delimiter ;
+12- Crear una función promedio_precios() que devuelva el promedio de precios de todos los productos.
+delimiter //
+create function promedio_precios() returns decimal(10,2) deterministic begin declare promedio decimal(10,2); select avg(precio) into promedio from productos; return promedio; end //
+delimiter ;
+13- Crear una función comparar_promedio(id_producto) que devuelva:
+* "Arriba del promedio"
+* "Debajo del promedio"
+según el precio del producto comparado con el promedio general.
+delimiter //
+create function comparar_promedio(p_id_producto int) returns varchar(30) deterministic begin declare precio_producto decimal(10,2); select precio into precio_producto from productos where id_producto=p_id_producto; if precio_producto>promedio_precios() then return 'arriba del promedio'; else return 'debajo del promedio'; end if; end //
+delimiter ;
+14- Crear una función alerta_stock(id_producto) que devuelva:
+"REPOSICION URGENTE" si stock = 0
+"STOCK BAJO" si stock < 20
+"OK" en otro caso.
+delimiter //
+create function alerta_stock(p_id_producto int) returns varchar(30) deterministic begin declare v_stock int; select stock into v_stock from productos where id_producto=p_id_producto; if v_stock=0 then return 'reposicion urgente'; elseif v_stock<20 then return 'stock bajo'; else return 'ok'; end if; end //
+delimiter ;
+15- Crear una función cantidad_productos_cliente(id_cliente) que devuelva la suma total de productos comprados por un cliente.
+delimiter //
+create function cantidad_productos_cliente(p_id_cliente int) returns int deterministic begin declare total int; select sum(cantidad) into total from compras where id_cliente=p_id_cliente; return ifnull(total,0); end //
+delimiter ;
